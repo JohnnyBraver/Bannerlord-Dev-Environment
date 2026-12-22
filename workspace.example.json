@@ -1,0 +1,8 @@
+{
+  "repositories": [
+    {
+      "name": "Bannerlord-Mod-Template",
+      "remote": "JohnnyBraver/Bannerlord-Mod-Template"
+    }
+  ]
+}

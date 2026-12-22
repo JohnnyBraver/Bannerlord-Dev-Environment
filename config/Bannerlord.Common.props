@@ -1,0 +1,16 @@
+<Project>
+  <Import Project="local.props" Condition="Exists('local.props')" />
+  <PropertyGroup>
+    <BannerlordBuildProps>$(MSBuildThisFileDirectory)Bannerlord.Build.props</BannerlordBuildProps>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BannerlordGameRoot)' != ''">
+    <BannerlordGameBin Condition="'$(BannerlordGameBin)' == ''">$(BannerlordGameRoot)\bin\Win64_Shipping_Client</BannerlordGameBin>
+    <BannerlordModulesRoot Condition="'$(BannerlordModulesRoot)' == ''">$(BannerlordGameRoot)\Modules</BannerlordModulesRoot>
+    <BannerlordWorkshopRoot Condition="'$(BannerlordWorkshopRoot)' == ''">$([System.IO.Path]::GetFullPath('$(BannerlordGameRoot)\..\..\workshop\content\261550'))</BannerlordWorkshopRoot>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BannerlordModulesRoot)' != ''">
+    <UIExtenderExPath Condition="'$(UIExtenderExPath)' == ''">$(BannerlordModulesRoot)\Bannerlord.UIExtenderEx\bin\Win64_Shipping_Client\Bannerlord.UIExtenderEx.dll</UIExtenderExPath>
+    <MCMv5Path Condition="'$(MCMv5Path)' == ''">$(BannerlordModulesRoot)\Bannerlord.MBOptionScreen\bin\Win64_Shipping_Client\MCMv5.dll</MCMv5Path>
+    <HarmonyPath Condition="'$(HarmonyPath)' == ''">$(BannerlordModulesRoot)\Bannerlord.Harmony\bin\Win64_Shipping_Client\0Harmony.dll</HarmonyPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project>
+  <!-- Explicit import after each project's capabilities and version. No implicit deployment. -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <SkipBannerlordModuleCopy>true</SkipBannerlordModuleCopy>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true'">
+    <OutputType>Library</OutputType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies Condition="'$(CopyLocalLockFileAssemblies)' == ''">false</CopyLocalLockFileAssemblies>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == '' and '$(ModuleDir)' == ''">enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <Import Project="Bannerlord.Testing.props" Condition="'$(IsTestProject)' == 'true'" />
+  <Import Project="Bannerlord.References.props" />
+</Project>

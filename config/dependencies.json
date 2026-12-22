@@ -1,0 +1,6 @@
+[
+  { "Key": "ButterLib", "Id": "Bannerlord.ButterLib" },
+  { "Key": "Harmony", "Id": "Bannerlord.Harmony", "Property": "HarmonySource", "Value": "Installed" },
+  { "Key": "UIExtenderEx", "Id": "Bannerlord.UIExtenderEx", "Property": "UseUIExtenderEx", "Value": "true" },
+  { "Key": "MCM", "Id": "Bannerlord.MBOptionScreen", "Property": "UseMCM", "Value": "true" }
+]

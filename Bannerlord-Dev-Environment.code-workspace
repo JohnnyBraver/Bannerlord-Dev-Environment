@@ -1,0 +1,28 @@
+{
+    "folders": [{ "path": "." }],
+    "settings": {
+        "git.autoRepositoryDetection": "subFolders",
+        "git.repositoryScanMaxDepth": 1
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "Bannerlord: Build all locally",
+                "type": "process",
+                "command": "powershell.exe",
+                "args": ["-NoProfile", "-File", "${workspaceFolder}/scripts/build-all.ps1"],
+                "group": "build",
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "Bannerlord: Build and test all",
+                "type": "process",
+                "command": "powershell.exe",
+                "args": ["-NoProfile", "-File", "${workspaceFolder}/scripts/test-all.ps1"],
+                "group": "test",
+                "problemMatcher": "$msCompile"
+            }
+        ]
+    }
+}

@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <BannerlordGameRoot Condition="'$(BannerlordGameRoot)' == ''">C:\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordGameRoot>
+    <!-- Optional overrides: BannerlordGameBin, BannerlordWorkshopRoot,
+         BannerlordModulesRoot, UIExtenderExPath, MCMv5Path, HarmonyPath. -->
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project>
+  <!-- Imported only for isolated release builds. Never export machine paths. -->
+  <Target Name="RecordBannerlordReferences" BeforeTargets="CoreCompile"
+          Condition="'$(IsTestProject)' != 'true'">
+    <GetFileHash Files="@(ReferencePathWithRefAssemblies)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_HashedReference" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(IntermediateOutputPath)references.sha256"
+                      Lines="@(_HashedReference->'%(FileHash) %(Filename)%(Extension)')"
+                      Overwrite="true" />
+  </Target>
+</Project>

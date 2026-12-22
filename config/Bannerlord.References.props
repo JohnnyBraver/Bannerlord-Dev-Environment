@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <BannerlordCoreReferences>TaleWorlds.Core;TaleWorlds.CampaignSystem;TaleWorlds.Library;TaleWorlds.MountAndBlade;TaleWorlds.ObjectSystem;TaleWorlds.Localization</BannerlordCoreReferences>
+    <BannerlordGameReferences Condition="'$(UseBannerlordCore)' != 'false'">$(BannerlordCoreReferences);$(BannerlordGameReferences)</BannerlordGameReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BannerlordGameReferences)">
+      <HintPath>$(BannerlordGameBin)\%(Identity).dll</HintPath>
+      <Private Condition="'$(IsTestProject)' != 'true'">false</Private>
+    </Reference>
+    <Reference Include="MCMv5" Condition="'$(UseMCM)' == 'true'">
+      <HintPath>$(MCMv5Path)</HintPath>
+      <Private Condition="'$(IsTestProject)' != 'true'">false</Private>
+    </Reference>
+    <Reference Include="Bannerlord.UIExtenderEx" Condition="'$(UseUIExtenderEx)' == 'true'">
+      <HintPath>$(UIExtenderExPath)</HintPath>
+      <Private Condition="'$(IsTestProject)' != 'true'">false</Private>
+    </Reference>
+    <Reference Include="0Harmony" HintPath="$(HarmonyPath)" Private="false" Condition="'$(HarmonySource)' == 'Installed'" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.3" Condition="'$(HarmonySource)' == 'NuGet'" />
+  </ItemGroup>
+</Project>

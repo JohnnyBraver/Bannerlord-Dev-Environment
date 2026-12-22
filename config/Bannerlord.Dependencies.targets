@@ -1,0 +1,22 @@
+<Project>
+  <!-- Apply only to the selected module and its tests, never its transitive projects. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == '$(DependencyOwner)' Or '$(MSBuildProjectName)' == '$(DependencyOwner).Tests'">
+    <_Source Include="$(SiblingProjects.Split('|'))" />
+    <_Binary Include="$(ReleaseAssemblies.Split('|'))" />
+    <_Selected Include="@(_Source);@(_Binary)" />
+    <ProjectReference Remove="@(_Selected)" MatchOnMetadata="Filename" />
+    <Reference Remove="@(_Selected->'%(Filename)')" />
+    <ProjectReference Include="@(_Source)">
+      <Private Condition="'$(IsTestProject)' != 'true'">false</Private>
+    </ProjectReference>
+    <Reference Include="@(_Binary)">
+      <Private Condition="'$(IsTestProject)' != 'true'">false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == '$(DependencyOwner).Tests' and '$(ReplayFixtures)' == 'true'">
+    <None Remove="$(MSBuildProjectDirectory)/../../.tmp/**/*.cs" />
+    <None Include="$(DevelopmentFixture)/**/*.cs" Exclude="$(DevelopmentFixture)/obj/**;$(DevelopmentFixture)/bin/**"
+          Link="$([System.IO.Path]::GetFileName('$(DevelopmentFixture)'))/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" Condition="'$(DevelopmentFixture)' != ''" />
+  </ItemGroup>
+</Project>
