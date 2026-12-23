@@ -13,10 +13,16 @@ namespace BannerlordInspector
 
         private static int Main(string[] args)
         {
-            var options = Options.Parse(args);
+            Options options;
+            try { options = Options.Parse(args); }
+            catch (ArgumentException ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                return 2;
+            }
             if (string.IsNullOrWhiteSpace(options.TypeName) && string.IsNullOrWhiteSpace(options.TypeFilter))
             {
-                Console.Error.WriteLine("Usage: BannerlordInspector --type <Full.Type.Name> [--member <name>] [--assembly <dll-or-name>] [--list]");
+                Console.Error.WriteLine("Usage: BannerlordInspector --type <Full.Type.Name> [--member <name>] [--assembly <dll-or-name>] [--list] [--il] [--contains <text> [--context <count>]]");
                 Console.Error.WriteLine("       BannerlordInspector --list-types <filter> [--assembly <dll-or-name>]");
                 return 2;
             }
@@ -28,6 +34,19 @@ namespace BannerlordInspector
             {
                 Console.Error.WriteLine($"Bannerlord bin directory does not exist: {gameBin}");
                 return 2;
+            }
+
+            if (options.IL || options.Contains != null || options.Context.HasValue)
+            {
+                if (options.List || options.TypeFilter != null || string.IsNullOrWhiteSpace(options.MemberName)
+                    || (options.Context.HasValue && options.Contains == null)
+                    || (options.Contains != null && string.IsNullOrWhiteSpace(options.Contains)))
+                {
+                    Console.Error.WriteLine("Use --type and --member with --il or --contains <operand> [--context <count>].");
+                    return 2;
+                }
+                return IlView.Print(AssemblyPaths(gameBin, options.AssemblyName), options.TypeName!,
+                    options.MemberName!, options.Contains, options.Context ?? 5);
             }
 
             AppDomain.CurrentDomain.AssemblyResolve += (_, eventArgs) => ResolveAssembly(gameBin, eventArgs.Name);
@@ -83,13 +102,16 @@ namespace BannerlordInspector
             return File.Exists(path) ? Assembly.LoadFrom(path) : null;
         }
 
-        private static IEnumerable<Assembly> LoadAssemblies(string gameBin, string? requestedAssembly)
+        private static IEnumerable<string> AssemblyPaths(string gameBin, string? requestedAssembly)
         {
-            var dlls = string.IsNullOrWhiteSpace(requestedAssembly)
+            return string.IsNullOrWhiteSpace(requestedAssembly)
                 ? Directory.GetFiles(gameBin, "TaleWorlds*.dll").Concat(Directory.GetFiles(gameBin, "Newtonsoft.Json.dll"))
                 : new[] { ResolveAssemblyPath(gameBin, requestedAssembly!) };
+        }
 
-            foreach (string dll in dlls.Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+        private static IEnumerable<Assembly> LoadAssemblies(string gameBin, string? requestedAssembly)
+        {
+            foreach (string dll in AssemblyPaths(gameBin, requestedAssembly).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 Assembly assembly;
                 try
@@ -202,6 +224,9 @@ namespace BannerlordInspector
             public string? AssemblyName { get; private set; }
             public string? TypeFilter { get; private set; }
             public bool List { get; private set; }
+            public bool IL { get; private set; }
+            public string? Contains { get; private set; }
+            public int? Context { get; private set; }
 
             public static Options Parse(string[] args)
             {
@@ -219,6 +244,18 @@ namespace BannerlordInspector
                         options.AssemblyName = args[++i];
                     else if (arg == "--list")
                         options.List = true;
+                    else if (arg == "--il")
+                        options.IL = true;
+                    else if (arg == "--contains" && i + 1 < args.Length)
+                        options.Contains = args[++i];
+                    else if (arg == "--context" && i + 1 < args.Length)
+                    {
+                        if (!int.TryParse(args[++i], out int count) || count < 0)
+                            throw new ArgumentException("Context must be a nonnegative integer.");
+                        options.Context = count;
+                    }
+                    else
+                        throw new ArgumentException($"Unknown or incomplete option: {arg}");
                 }
 
                 return options;

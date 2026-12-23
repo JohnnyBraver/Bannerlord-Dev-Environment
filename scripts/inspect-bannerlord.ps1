@@ -4,7 +4,10 @@ param(
     [string]$Member = "",
     [string]$Assembly = "",
     [string]$ListTypes = "",
-    [switch]$List
+    [switch]$List,
+    [switch]$IL,
+    [ValidateNotNullOrEmpty()][string]$Contains,
+    [ValidateRange(0, 2147483647)][int]$Context
 )
 
 $ErrorActionPreference = "Stop"
@@ -32,6 +35,10 @@ if (-not [string]::IsNullOrWhiteSpace($Assembly)) {
 if ($List) {
     $options += "--list"
 }
+
+if ($IL) { $options += "--il" }
+if ($PSBoundParameters.ContainsKey('Contains')) { $options += @("--contains", $Contains) }
+if ($PSBoundParameters.ContainsKey('Context')) { $options += @("--context", [string]$Context) }
 
 $previous = $env:BANNERLORD_GAME_BIN
 try {

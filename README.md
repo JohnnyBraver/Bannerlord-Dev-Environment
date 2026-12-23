@@ -79,6 +79,37 @@ Deployment writes to the game directory when you omit `-WhatIf`.
 Keep machine paths, game assemblies, player data and generated output out
 of commits. Test changes to save formats and dependencies with a backup.
 
+## Inspect game assemblies
+
+Use PowerShell on Windows after configuring the game path. Start with a
+signature lookup, then inspect the intermediate language (IL) of one
+declared method. The IL reader uses Mono.Cecil to read the DLL from disk
+without invoking the method.
+
+~~~powershell
+./scripts/inspect-bannerlord.ps1 -ListTypes InformationMessage
+./scripts/inspect-bannerlord.ps1 -Type TaleWorlds.Core.ItemModifier -Member ModifyDamage
+./scripts/inspect-bannerlord.ps1 -Type TaleWorlds.Core.ItemModifier -Member 'ModifyDamage(System.Int32)' -IL
+./scripts/inspect-bannerlord.ps1 -Type TaleWorlds.CampaignSystem.DefaultSkillEffects -Member InitializeAll -Contains Smithing -Context 20
+./scripts/inspect-bannerlord.ps1 -Type TaleWorlds.CampaignSystem.CharacterDevelopment.DefaultPerks -Member InitializeAll -Contains 'Experienced Smith' -Context 0
+~~~
+
+- In IL mode, use the exact method name for every overload or append a
+  comma-separated list of fully qualified parameter types without spaces
+  to select one. Use `.ctor` for constructors. Nested type names accept
+  `+` or `/`. Use `-Assembly` to narrow the search to a DLL name or path.
+- `-Contains` implies `-IL` and searches formatted operands such as strings,
+  field names and called methods. Matching is case-insensitive and literal.
+  A `>` marks each hit. Context defaults to five instructions on each side.
+  Zero shows only hits. Overlapping windows print each instruction once.
+- A declaration without IL shows `<no body>`. A missing method or unmatched
+  operand returns exit code 1. Use `-List` separately to check member names.
+  Names and strings can change between game builds. Keep game output local.
+
+Run `./tests/Test-Inspector.ps1` on Windows to exercise overloads, nested
+types, branch targets, overlapping matches and failures with a generated
+fixture. This check needs no game installation.
+
 ## Release a module
 
 Review the module workflow reference before enabling Actions. The shared
