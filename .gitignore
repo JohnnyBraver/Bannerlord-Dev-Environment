@@ -40,4 +40,6 @@
 !/tools/BannerlordInspector/
 /tools/BannerlordInspector/*
 !/tools/BannerlordInspector/Program.cs
+!/tools/BannerlordInspector/IlView.cs
+!/tests/Test-Inspector.ps1
 !/tools/BannerlordInspector/BannerlordInspector.csproj
