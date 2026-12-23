@@ -69,9 +69,15 @@ try {
     Push-Location $repo
     try {
         function gh {
+            $global:LASTEXITCODE = 0
+            if ($args[0] -eq 'api') { return $existingRelease }
+            if ($args[1] -eq 'upload') {
+                if (($args -join ' ') -ne "release upload v0.1.0 $zip $json --repo github.com/example/test") { throw 'Wrong assets' }
+                return 'Attached'
+            }
             $notes = $input | Join-String
             if (($notes -replace "`r","").Trim() -ne "### Added`nPlayer notes" -or
-                ($args -join ' ') -ne "release create v0.1.0 $zip $json --repo github.com/example/test --draft --verify-tag --title v0.1.0 --notes-file -") {
+                ($args -join ' ') -ne "release create v0.1.0 $assetArgs--repo github.com/example/test --draft --verify-tag --title v0.1.0 --notes-file -") {
                 throw 'Wrong GitHub arguments or changelog section'
             }
             'Mock draft'
@@ -79,7 +85,18 @@ try {
         Invoke-ReleaseGit @('remote','set-url','origin','git@github.com:example/test.git')
         $body = Get-ReleaseBody (Get-ReleaseModules $original) $original
         if (Get-ReleasePlan $original $head) { throw 'Inventory triggered a version bump' }
+        $existingRelease = $null
+        $assetArgs = ''
+        if ((New-ReleaseDraft v0.1.0 $null $null $body) -ne 'Mock draft') { throw 'Expected notes-only draft' }
+        $assetArgs = "$zip $json "
         if ((New-ReleaseDraft v0.1.0 $zip $json $body) -ne 'Mock draft') { throw 'Expected draft' }
+        $existingRelease = '{"tag_name":"v0.1.0","draft":true,"assets":[]}'
+        if (New-ReleaseDraft v0.1.0 $null $null $body) { throw 'Expected idempotent retry' }
+        if ((New-ReleaseDraft v0.1.0 $zip $json $body) -ne 'Attached') { throw 'Expected asset upload' }
+        $existingRelease = '{"tag_name":"v0.1.0","draft":false,"assets":[]}'
+        Assert-Blocked 'Already published' { New-ReleaseDraft v0.1.0 $zip $json $body }
+        $existingRelease = '{"tag_name":"v0.1.0","draft":true,"assets":["release.json"]}'
+        Assert-Blocked 'Asset already exists' { New-ReleaseDraft v0.1.0 $zip $json $body }
     } finally { Pop-Location }
     Write-Host 'Release record checks passed.'
 } finally {

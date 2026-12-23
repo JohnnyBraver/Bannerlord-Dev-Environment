@@ -48,6 +48,7 @@ jobs:
         shell: pwsh
         env:
           BASE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: ./environment/scripts/tag-release.ps1 -Repository mod -CompareTo $env:BASE -Push
+        run: ./environment/scripts/tag-release.ps1 -Repository mod -CompareTo $env:BASE -Push -Draft

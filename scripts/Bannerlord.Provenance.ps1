@@ -81,6 +81,23 @@ function New-ReleaseDraft($Tag, $Zip, $Metadata, $Notes) {
         throw 'Expected a github.com origin.'
     }
     $slug = $Matches[1]
-    $Notes | gh release create $Tag $Zip $Metadata --repo "github.com/$slug" --draft --verify-tag --title $Tag --notes-file -
+    $assets = @(@($Zip, $Metadata) | Where-Object { $_ })
+    if ($assets.Count -eq 1) { throw 'Both release assets are required.' }
+    # Include drafts and older pages. Never overwrite a reviewed body or an uploaded file.
+    $entries = gh api --hostname github.com --paginate "repos/$slug/releases?per_page=100" --jq '.[] | {tag_name,draft,assets:[.assets[].name]} | @json'
+    if ($LASTEXITCODE) { throw 'Cannot inspect existing GitHub releases.' }
+    $existing = @($entries | Where-Object { $_ } | ConvertFrom-Json | Where-Object { $_.tag_name -ceq $Tag })
+    if ($existing.Count -gt 1) { throw "Multiple releases for $Tag" }
+    if ($existing.Count) {
+        if (!$assets.Count) { Write-Host "Leaving existing release $Tag unchanged."; return }
+        if (!$existing[0].draft) { throw "Already published: $Tag" }
+        foreach ($asset in $assets) {
+            if ((Split-Path $asset -Leaf) -in $existing[0].assets) { throw "Asset already exists on $Tag" }
+        }
+        gh release upload $Tag @assets --repo "github.com/$slug"
+        if ($LASTEXITCODE) { throw 'Upload failed. Check the draft for partial uploads.' }
+        return
+    }
+    $Notes | gh release create $Tag @assets --repo "github.com/$slug" --draft --verify-tag --title $Tag --notes-file -
     if ($LASTEXITCODE) { throw 'Draft creation failed. Inspect GitHub for a partial draft before retrying.' }
 }

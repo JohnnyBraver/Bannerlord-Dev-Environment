@@ -82,8 +82,10 @@ of commits. Test changes to save formats and dependencies with a backup.
 Review the module workflow reference before enabling Actions. The shared
 [workflow](.github/workflows/mod-release.yml) checks version changes and
 tags validated releases on main. The first push to a new branch has no
-comparison base. Library projects with a developer guide or library checks
-need matching changelog entries. Tagging and packaging run separately.
+comparison base. The workflow reads the section matching each planned
+version from the source commit before pushing tags. A missing, empty or
+duplicate section blocks tagging. After the push, it creates an unpublished
+GitHub draft for each tag. Reruns preserve existing releases and edited notes.
 
 For a single module, write full notes under a heading such as
 `## v1.2.3` in CHANGELOG.md. Fetch the version tag, check out its source
@@ -97,8 +99,9 @@ on a clean branch and verify that the environment and dependencies are clean.
 
 Preparation tests isolated checkouts and commits `releases/<version>.json`
 locally. Push that commit separately. The draft step uses GitHub CLI to
-attach the verified ZIP and full release.json, with the tagged changelog
-section as the release notes. Publishing remains manual.
+attach the verified ZIP and full release.json. If no draft exists, this
+also creates one from the tagged changelog section. Review any existing
+files before retrying a partial upload. Publishing remains manual.
 
 ## Verify changes to this template
 

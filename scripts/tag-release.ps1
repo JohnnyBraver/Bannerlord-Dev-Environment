@@ -1,8 +1,9 @@
 #requires -Version 7.0
 [CmdletBinding(SupportsShouldProcess)]
-param([Parameter(Mandatory)][string]$Repository, [string]$CompareTo = 'HEAD~1', [switch]$Push)
+param([Parameter(Mandatory)][string]$Repository, [string]$CompareTo = 'HEAD~1', [switch]$Push, [switch]$Draft)
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/Bannerlord.Release.ps1"
+. "$PSScriptRoot/Bannerlord.Provenance.ps1"
+if ($Draft -and !$Push) { throw 'Automatic drafts require -Push.' }
 Push-Location -LiteralPath $Repository
 try {
     if (Invoke-ReleaseGit @('rev-parse','--show-prefix')) { throw 'Specify the repository root.' }
@@ -10,6 +11,12 @@ try {
     # Finish every validation before creating the first tag.
     $plan = @(Get-ReleasePlan $CompareTo $head)
     if (!$plan.Count) { Write-Host 'No module releases.'; return }
+    $notes = @{}
+    if ($Draft) {
+        foreach ($module in $plan) {
+            $notes[$module.Tag] = Get-ReleaseBody $module $head
+        }
+    }
     $pending = foreach ($module in $plan) {
         $tag = $module.Tag
         if (Invoke-ReleaseGit @('tag','--list',$tag)) {
@@ -27,5 +34,10 @@ try {
         # Include existing same-commit tags so a failed push can be retried.
         $refs = @($plan | ForEach-Object { "refs/tags/$($_.Tag):refs/tags/$($_.Tag)" })
         Invoke-ReleaseGit (@('push','--atomic','--no-follow-tags','origin') + $refs)
+        if ($Draft) {
+            foreach ($module in $plan) {
+                New-ReleaseDraft $module.Tag $null $null $notes[$module.Tag]
+            }
+        }
     }
 } finally { Pop-Location }
