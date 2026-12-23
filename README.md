@@ -4,6 +4,8 @@ Build, test and package independent Mount & Blade II: Bannerlord modules on
 Windows. A workspace can be private while its mods and the reusable GitHub
 workflow are public. Each child keeps its own Git history.
 
+See [MCM settings design](docs/settings-design-guidelines.md) for configuration changes and [writing release notes](docs/changelog-guide.md) for versioning and GitHub draft examples.
+
 ## Start a workspace
 
 Install Git, PowerShell 7.3+, the .NET 8 SDK, .NET Framework 4.7.2 or later,

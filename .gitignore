@@ -7,6 +7,10 @@
 /workspace/*
 !/workspace/verify.ps1
 !/README.md
+!/docs/
+/docs/*
+!/docs/settings-design-guidelines.md
+!/docs/changelog-guide.md
 !/Bannerlord-Dev-Environment.code-workspace
 !/Directory.Build.props
 !/config/
